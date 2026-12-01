@@ -1,3 +1,26 @@
+import os
+import requests
+
+STATION_ID = 8294
+
+def fetch_pollution():
+    token = os.environ.get("AQICN_API_TOKEN")
+
+    if not token:
+        raise ValueError("AQICN_API_TOKEN is missing")
+
+    url = f"https://api.waqi.info/feed/@{STATION_ID}/"
+
+    response = requests.get(
+        url,
+        params={"token": token},
+        timeout=15
+    )
+
+    response.raise_for_status()
+
+    return response.json()
+
 def parse_pollution(data):
     if data.get("status") != "ok":
         raise ValueError("AQICN request failed")
