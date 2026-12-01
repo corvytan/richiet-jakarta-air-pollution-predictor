@@ -1,6 +1,30 @@
 import numpy as np
 import pandas as pd
 import xgboost as xgb
+import joblib
+import json
+from pathlib import Path
+
+def load_model(model_name, model_dir="models"):
+    model_dir = Path(model_dir)
+
+    # Load model metadata
+    with open(model_dir / "metadata.json", "r", encoding="utf-8") as file:
+        metadata = json.load(file)
+
+    # Load the selected model
+    if model_name == "xgboost":
+        loaded_model = xgb.Booster()
+        loaded_model.load_model(str(model_dir / "xgboost.json"))
+
+    elif model_name == "lightgbm":
+        loaded_model = joblib.load(model_dir / "lightgbm.joblib")
+
+    else:
+        raise ValueError(f"Invalid model name: {model_name}")
+
+    return loaded_model, metadata["features"]
+    
 
 def predict_aqi(model, X_forecast, expected_features):
     # Check that the feature names and order match
