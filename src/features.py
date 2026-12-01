@@ -1,5 +1,4 @@
 import pandas as pd
-import numpy as np
 
 def prepare_tree_features(weather_df, feature_cols):
     df = weather_df.copy().sort_index()
