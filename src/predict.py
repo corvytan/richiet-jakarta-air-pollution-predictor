@@ -2,8 +2,10 @@ import numpy as np
 import pandas as pd
 import xgboost as xgb
 
-def predict_aqi(model, X_forecast):
-    expected_features = X_tr_tree.columns.tolist()
+def predict_aqi(model, X_forecast, expected_features):
+    # Check that the feature names and order match
+    if X_forecast.columns.tolist() != expected_features:
+        raise ValueError("Forecast features do not match training features")
 
     if X_forecast.columns.tolist() != expected_features:
         raise ValueError("Forecast features do not match training features")
