@@ -1,0 +1,18 @@
+{
+  "target": "pm25_aqi",
+  "features": [
+    "temp_avg",
+    "temp_min",
+    "temp_max",
+    "precip",
+    "wind_speed",
+    "pres",
+    "day_of_week",
+    "day_of_month",
+    "month",
+    "year"
+  ],
+  "training_end": "2024-12-29",
+  "validation_start": "2025-01-01",
+  "model_type": "daily_pm25_aqi"
+}
