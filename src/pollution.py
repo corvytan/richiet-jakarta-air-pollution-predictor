@@ -1,7 +1,33 @@
 import os
 import requests
+import sqlite3
+from datetime import datetime, timezone
 
 STATION_ID = 8294
+
+def save_observation(observation, db_path):
+    with sqlite3.connect(db_path) as conn:
+        collected_at = datetime.now(timezone.utc).isoformat()
+        
+        cursor = conn.execute("""
+            INSERT INTO observations (station_id, observed_at, pm25_aqi, collected_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT (station_id, observed_at) DO NOTHING;
+        """, (observation["station_id"], observation["observed_at"], observation["pm25_aqi"], collected_at))
+
+        return cursor.rowcount == 1
+
+def init_database(db_path):
+    with sqlite3.connect(db_path) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS observations (
+                station_id INTEGER NOT NULL,
+                observed_at TEXT NOT NULL,
+                pm25_aqi REAL NOT NULL,
+                collected_at TEXT NOT NULL,
+                PRIMARY KEY (station_id, observed_at)
+            )
+        """)
 
 def fetch_pollution():
     token = os.environ.get("AQICN_API_TOKEN")
