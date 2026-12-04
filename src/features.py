@@ -90,4 +90,32 @@ def prepare_nn_features(weather_df):
     # Return the unscaled engineered DataFrame
     return df
 
+def preprocess_nn_features(X_raw, imputer, scaler, metadata):
+    raw_cols = metadata["raw_features"]
+    X = X_raw.loc[:, raw_cols].copy()
+
+    X = pd.DataFrame(
+        imputer.transform(X),
+        columns=raw_cols,
+        index=X.index
+    )
+
+    X["precip_log"] = np.log1p(X["precip"])
+    X.drop(columns=["precip"], inplace=True)
+    X["year"] -= 2020
+    X.drop(columns=['day_of_week', 'day_of_month', 'month'], inplace=True)
+
+    scale_cols = metadata["scale_cols"]
+    processed_cols = metadata["processed_features"]
+    
+    X[scale_cols] = scaler.transform(X[scale_cols])
+    X = X.loc[:, processed_cols]
+
+    if X.isna().any().any():
+        raise ValueError("Neural network inputs contains NaN")
+
+    if not np.isfinite(X.to_numpy()).all():
+        raise ValueError("Neural network inputs contains invalid values")
+
+    return X.astype("float64")
 
