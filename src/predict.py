@@ -4,6 +4,7 @@ import xgboost as xgb
 import joblib
 import json
 from pathlib import Path
+from tensorflow import keras
 
 def load_model(model_name, model_dir="models"):
     model_dir = Path(model_dir)
@@ -19,7 +20,7 @@ def load_model(model_name, model_dir="models"):
 
     elif model_name == "lightgbm":
         loaded_model = joblib.load(model_dir / "lightgbm.joblib")
-
+    
     else:
         raise ValueError(f"Invalid model name: {model_name}")
 
@@ -55,3 +56,35 @@ def predict_aqi(model, X_forecast, expected_features):
         raise ValueError("Model produced invalid predictions")
 
     return forecast
+
+
+def load_nn_artifacts(model_dir="models"):
+    model_dir = Path(model_dir)
+
+    model = keras.models.load_model(model_dir / "neural_network.keras")
+    imputer = joblib.load(model_dir / "nn_imputer.joblib")
+    scaler = joblib.load(model_dir / "nn_scaler.joblib")
+    target_scaler = joblib.load(model_dir / "nn_target_scaler.joblib")
+
+    with open(model_dir / "nn_metadata.json") as f:
+        metadata = json.load(f)
+
+    return model, imputer, scaler, target_scaler, metadata
+
+
+def predict_nn_aqi(model, X_forecast, target_scaler):
+    pred_scaled = model.predict(
+        X_forecast.to_numpy(dtype="float64"),
+        verbose=0
+    )
+
+    predictions = target_scaler.inverse_transform(pred_scaled).ravel()
+
+    if not np.isfinite(predictions).all():
+        raise ValueError("Neural network produced invalid predictions")
+
+    return pd.DataFrame(
+        {"pm25_aqi": predictions},
+        index=X_forecast.index.rename("date")
+    )
+
