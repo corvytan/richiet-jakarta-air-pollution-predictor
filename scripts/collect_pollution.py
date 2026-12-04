@@ -9,8 +9,8 @@ def collect_pollution():
 
     print(
         f"Observation completed: "
-        f"station={observation["station_id"]}, "
-        f"observed_at={observation["observed_at"]}"
+        f"station={observation['station_id']}, "
+        f"observed_at={observation['observed_at']}"
     )
 
 if __name__ == "__main__":
